@@ -1,6 +1,7 @@
 // Code excerpts from THS-International/backend PR #1050
 // "Add admin force deletion for events with bookings"
-// Author: Min Kumar Kshatri (RohanRM05). Shared with permission.
+// Author: Min Kumar Kshatri (RohanRM05), written with help from AI assistants
+// (ChatGPT and Claude). Shared with the development team's approval.
 //
 // These are excerpts from several files in a private codebase and do not
 // compile on their own. File paths are noted above each section.
@@ -114,12 +115,11 @@ func Event(dbo *db.DB, eventID int64, force bool) error {
 	// Log deleted bookings only after the transaction succeeds.
 	for _, ticket := range deletedBookings {
 		log.Printf(
-			"Force deleted booking %d from event %d (account: %d, name: %q %q, paid: %t, attending: %t)",
+			"Force deleted booking %d from event %d (account: %d, paid: %t, attending: %t)",
 			ticket.BookingId,
 			eventID,
 			ticket.AccountId,
-			ticket.FirstName,
-			ticket.LastName,
+			// ... (some logged fields omitted from this excerpt)
 			ticket.IsPaid,
 			ticket.IsAttending,
 		)
