@@ -1,140 +1,119 @@
 # THS International Reception — Software Development Case Study
 
-**Min Kumar Kshatri** · IT Manager, THS International Reception at KTH · 2025–2026
+**Min Kumar Kshatri** · IT Manager, THS International Reception at KTH Royal Institute of Technology
 
-![Go](https://img.shields.io/badge/Go-Echo-00ADD8?logo=go&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-React-3178C6?logo=typescript&logoColor=white)
+![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![React Query](https://img.shields.io/badge/TanStack-React%20Query-FF4154?logo=reactquery&logoColor=white)
-
-> A technical case study of my work on the platform that THS International Reception uses to run events and bookings for incoming international students at KTH Royal Institute of Technology.
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
 ---
 
-## Contents
+## At a glance
 
-- [Overview](#overview)
-- [My role](#my-role)
-- [Technology stack](#technology-stack)
-- [Feature: Force deletion of events with bookings](#feature-force-deletion-of-events-with-bookings)
-  - [The problem](#the-problem)
-  - [Design](#design)
-  - [Backend implementation (Go)](#backend-implementation-go)
-  - [Frontend implementation (React / TypeScript)](#frontend-implementation-react--typescript)
-  - [Testing](#testing)
-- [Code review](#code-review)
-- [Engineering practices](#engineering-practices)
-- [What I learned](#what-i-learned)
-- [Confidentiality](#confidentiality)
+| | |
+| --- | --- |
+| **Organisation** | THS International Reception, the student group that welcomes international students to KTH |
+| **My role** | IT Manager in a small student development team |
+| **What I built** | A safer way for admins to delete events that people have already booked |
+| **Scope** | Full stack: server (Go), website admin panel (React / TypeScript) and database (PostgreSQL) |
+| **Status** | Both parts are submitted as pull requests and going through team code review |
+| **How I worked** | Issue → own branch → code with AI assistance → testing → pull request → peer review |
 
 ---
 
-## Overview
+## The problem
 
-THS International Reception welcomes and supports international students arriving at KTH. Its platform lets students sign up for reception events, and lets administrators create events, manage bookings, track payments and handle attendance.
+THS International Reception runs a website where international students book places at welcome events, and where organisers manage those events.
 
-The system is split into separate services maintained by a small student development team:
+Organisers had no way to delete an event once anyone had booked it. If an event was cancelled or created by mistake, they first had to remove every booked student by hand, one at a time. This was slow and easy to get wrong.
 
-| Service      | Stack                          | Responsibility                                    |
-| ------------ | ------------------------------ | ------------------------------------------------- |
-| **backend**  | Go, Echo, sqlx                 | REST API, authentication, roles, business logic   |
-| **frontend** | React, TypeScript, React Query | Student portal and admin interface                |
-| **database** | PostgreSQL (PL/pgSQL)          | Events, bookings, payments, accounts              |
+## What I built
 
-Work is organised through GitHub issues, feature branches and pull requests with required peer review, automated tests with coverage reporting, and preview deployments for every frontend branch.
+Admins can now delete an event even if people are booked on it, with safety checks built in:
 
-## My role
+- **A clear warning first.** Before anything is deleted, the admin sees how many students are booked and that the deletion is permanent. They have to press **CONFIRM DELETE**.
+- **Only admins can do it.** Regular organisers still cannot delete events that have bookings.
+- **All or nothing.** The event, its bookings and their payment links are removed together. If anything fails halfway, nothing is deleted, so the data never ends up half-broken.
+- **Payment history is kept.** Payment records stay in place for accounting. Only the link between a booking and its payment is removed.
+- **A record of what was deleted.** Deleted bookings are written to the server log, so the team can trace what happened.
+- **Normal deletion is unchanged.** The new behaviour only applies when it is explicitly requested, so nothing else in the system behaves differently.
 
-**IT Manager — Software Development**
+## How I used AI
 
-- Full-stack feature development across the Go backend and React frontend
-- REST API design and role-based access control
-- PostgreSQL queries and transactional data operations
-- Backend unit testing with mocks, and local testing of authenticated API requests
-- Local development environment with Docker and Docker Compose
-- Reviewing teammates' pull requests
+I want to be open about this: **I did not write this code entirely on my own.** I used AI assistants, mainly **ChatGPT (GPT-6 Luna)** and **Claude (Opus 5.5)**, throughout the work.
 
-## Technology stack
+Before this project I had never worked with a codebase or database of this size, and Go was new to me. I used AI to:
 
-| Category          | Technologies                                  |
-| ----------------- | --------------------------------------------- |
-| Backend           | Go, Echo, sqlx                                |
-| Frontend          | React, TypeScript, TanStack React Query       |
-| Database          | PostgreSQL                                    |
-| API               | REST, JWT authentication                      |
-| Testing           | Go `testing`, testify, gomock                 |
-| Infrastructure    | Docker, Docker Compose, GitHub Actions        |
-| Collaboration     | Git, GitHub issues, pull requests, code review |
+- understand how the existing code was structured and where my change needed to go
+- learn Go concepts and patterns as I came across them
+- draft and improve parts of the code
+- think through edge cases and how to test them
+
+AI did not replace my own work. I chose what to build and how, read and adjusted the code, tested it myself, and took responsibility for it when it went through review by the team. I am still building my understanding of Go and large databases, and using AI as a learning tool has helped me move faster while doing that.
+
+This write-up was also drafted with help from Claude.
+
+## Working in a team
+
+- **Task tracking:** every change starts from a GitHub issue and is linked back to it.
+- **Separate branches:** I work on my own branch so my changes never affect the main code until they are approved.
+- **Code review:** at least one teammate has to approve each change. On the website part, a reviewer asked me to keep the warning dialog's style consistent with the rest of the admin panel and only make the warning text bold. I updated it in a follow-up commit.
+- **Reviewing others:** I also review teammates' work. On one change, I approved it and pointed out a small case where a database error would be reported to the user as "not found", which could make problems harder to track down.
+- **Automated checks:** each change automatically runs the test suite, and every website change gets its own preview version.
+
+## What I learned
+
+- **How to make risky actions safe:** safe defaults, clear warnings, permission checks and all-or-nothing database changes.
+- **How a full-stack feature fits together:** a change on the server affects the database, the tests and the website, and all of them have to stay in sync.
+- **How to work in an existing codebase:** reading code I didn't write, following the team's conventions and responding to review feedback.
+- **How to learn with AI responsibly:** using it to understand and speed up my work, while still testing and checking everything myself.
 
 ---
 
-## Feature: Force deletion of events with bookings
+## Technical details (for engineers)
 
-An end-to-end feature that I designed and implemented across both the backend and the frontend.
+<details>
+<summary><b>Click to expand: design, code excerpts and tests</b></summary>
 
-| | Backend | Frontend |
-|---|---|---|
-| **Pull request** | `backend#1050` | `frontend#2374` |
-| **Issue** | `backend#1022` | `frontend#2373` |
-| **Branch** | `feature/1022-delete-booked-events` | `feature/2373-force-delete-event` |
-| **Language** | Go | TypeScript / React |
+### Stack
 
-### The problem
+| Area | Technologies |
+| --- | --- |
+| Server | Go, Echo, sqlx |
+| Website | React, TypeScript, TanStack React Query |
+| Database | PostgreSQL |
+| Testing | Go `testing`, testify, gomock |
+| Tooling | Docker, Docker Compose, GitHub Actions |
 
-Administrators could not delete an event once anyone had booked it. The API rejected the request, and the admin UI showed a dead-end dialog telling them to remove every booked user by hand first. For events that were cancelled or created by mistake, this was slow and error-prone.
+### Request flow
 
-The requirements were:
-
-1. Allow an event *with* bookings to be deleted, but only as an explicit, deliberate action.
-2. Restrict that action to **Admin** users.
-3. Remove dependent data (bookings and payment assignments) safely, without corrupting the database if anything fails midway.
-4. Keep a record of what was deleted, for traceability and possible recovery.
-5. Make the consequences clear to the admin in the UI before they confirm.
-
-### Design
-
-I kept the existing endpoint and added an opt-in query parameter, so the default behaviour stays unchanged and existing clients are unaffected:
-
-```
-DELETE /admin/{projectID}/event/{eventID}             → fails if the event has bookings (unchanged)
-DELETE /admin/{projectID}/event/{eventID}?force=true  → Admin only: deletes bookings, then the event
-```
+The existing delete request gets an opt-in `force` option. Without it, behaviour is unchanged.
 
 ```mermaid
 sequenceDiagram
     actor Admin
-    participant UI as Admin UI (React)
-    participant API as Echo API (Go)
-    participant DB as PostgreSQL
+    participant UI as Admin panel (React)
+    participant API as Server (Go)
+    participant DB as Database (PostgreSQL)
 
     Admin->>UI: Click "Delete event"
-    UI->>UI: Event has N bookings → show warning dialog
+    UI->>UI: Event has bookings → show warning
     Admin->>UI: CONFIRM DELETE
-    UI->>API: DELETE /admin/:pid/event/:id?force=true
-    API->>API: forceAdminAccess → require Admin role
-    API->>DB: BEGIN
-    API->>DB: Read bookings for event
-    API->>DB: DELETE booking_payment_assignment
-    API->>DB: DELETE booking
-    API->>DB: DELETE event
-    API->>DB: COMMIT
-    API->>API: Log each deleted booking
-    API-->>UI: 200 { deleted: true }
+    UI->>API: Delete request with force=true
+    API->>API: Check that the user is an Admin
+    API->>DB: Start transaction
+    API->>DB: Remove payment links, bookings, then the event
+    API->>DB: Commit
+    API->>API: Log the deleted bookings
+    API-->>UI: Success
     UI-->>Admin: "Event deleted successfully"
 ```
 
-Key decisions:
+### Server (Go)
 
-- **Opt-in, not default.** Without `force=true` the endpoint behaves exactly as before, so no existing caller can delete bookings by accident.
-- **Authorization depends on the request.** A normal delete keeps its existing permissions. A forced delete additionally requires the Admin role.
-- **One transaction.** Payment assignments, bookings and the event are deleted inside a single database transaction, so the system is never left with orphaned bookings or a half-deleted event.
-- **Payment records are kept.** Only the link between a booking and a payment is removed. The payment records themselves stay intact for accounting.
-- **Log after commit.** Deleted bookings are logged only once the transaction has succeeded, so the log never describes a deletion that was rolled back.
-
-### Backend implementation (Go)
-
-**Role-gated middleware.** A small wrapper applies the Admin check only when the request asks for a forced delete, reusing the project's existing `adminAccess` role middleware:
+A small wrapper adds the Admin check only for forced deletes:
 
 ```go
 func forceAdminAccess(h echo.HandlerFunc) echo.HandlerFunc {
@@ -145,84 +124,51 @@ func forceAdminAccess(h echo.HandlerFunc) echo.HandlerFunc {
 		return h(c)
 	}
 }
-
-// Route registration
-adminGroup.DELETE("/:projectID/event/:eventID", forceAdminAccess(event.DeleteEvent))
 ```
 
-**Transactional deletion.** The data layer reads the event's bookings, refuses non-forced deletes when bookings exist, and removes dependent rows in the correct order before deleting the event:
+All deletes happen inside one database transaction, in dependency order:
 
 ```go
-func Event(dbo *db.DB, eventID int64, force bool) error {
-	var deletedBookings []db.Ticket
-
-	err := dbo.WithTransaction(func(tx *sqlx.Tx) error {
-		tickets, err := read.AttendingEvent(dbo, eventID, tx)
-		if err != nil {
-			return err
-		}
-		if tickets == nil {
-			return fmt.Errorf("Could not retrieve event bookings")
-		}
-		if len(*tickets) > 0 && !force {
-			return fmt.Errorf("Can't delete event with active bookings")
-		}
-
-		if force && len(*tickets) > 0 {
-			deletedBookings = append(deletedBookings, (*tickets)...)
-
-			// Delete payment assignments, but preserve payment records.
-			stmt := dbo.GetPreparedTx(tx, "admin/event/deleteBookingPaymentAssignments")
-			if _, err := stmt.Exec(eventID); err != nil {
-				return err
-			}
-
-			// Delete all bookings belonging to the event.
-			stmt = dbo.GetPreparedTx(tx, "admin/event/deleteBookings")
-			if _, err := stmt.Exec(eventID); err != nil {
-				return err
-			}
-		}
-
-		// Finally delete the event.
-		stmt := dbo.GetPreparedTx(tx, "admin/event/delete")
-		_, err = stmt.Exec(eventID)
-		return err
-	})
+err := dbo.WithTransaction(func(tx *sqlx.Tx) error {
+	tickets, err := read.AttendingEvent(dbo, eventID, tx)
 	if err != nil {
 		return err
 	}
-
-	// Log deleted bookings only after the transaction succeeds.
-	for _, ticket := range deletedBookings {
-		log.Printf("Force deleted booking %d from event %d (account: %d, ...)", // abbreviated
-			ticket.BookingId, eventID, ticket.AccountId /* ... */)
+	if tickets == nil {
+		return fmt.Errorf("Could not retrieve event bookings")
 	}
-	return nil
-}
+	if len(*tickets) > 0 && !force {
+		return fmt.Errorf("Can't delete event with active bookings")
+	}
+
+	if force && len(*tickets) > 0 {
+		deletedBookings = append(deletedBookings, (*tickets)...)
+
+		// Delete payment assignments, but preserve payment records.
+		stmt := dbo.GetPreparedTx(tx, "admin/event/deleteBookingPaymentAssignments")
+		if _, err := stmt.Exec(eventID); err != nil {
+			return err
+		}
+
+		// Delete all bookings belonging to the event.
+		stmt = dbo.GetPreparedTx(tx, "admin/event/deleteBookings")
+		if _, err := stmt.Exec(eventID); err != nil {
+			return err
+		}
+	}
+
+	// Finally delete the event.
+	stmt := dbo.GetPreparedTx(tx, "admin/event/delete")
+	_, err = stmt.Exec(eventID)
+	return err
+})
 ```
 
-**SQL.** Two new prepared statements, executed in dependency order:
+Deleted bookings are logged only after the transaction succeeds, so the log never describes a deletion that was rolled back.
 
-```sql
--- admin/event/deleteBookingPaymentAssignments
-DELETE FROM booking_payment_assignment
-WHERE booking_id IN (SELECT booking_id FROM booking WHERE event_id = $1);
+### Website (React / TypeScript)
 
--- admin/event/deleteBookings
-DELETE FROM booking WHERE event_id = $1;
-```
-
-The `force` flag is passed through each layer (HTTP handler → repository interface → database function), and I updated the gomock mock to match the new repository signature.
-
-→ Full excerpt: [`code-samples/backend/force_delete_event.go`](code-samples/backend/force_delete_event.go)
-
-### Frontend implementation (React / TypeScript)
-
-Before this change, the admin UI blocked deletion with an error dialog. I replaced that with a single confirmation flow that adapts to the event's state:
-
-- **No bookings:** the normal "Are you sure?" confirmation, unchanged.
-- **Has bookings:** a warning that states, in bold, how many users are booked and that their bookings will be permanently deleted. The confirm button reads **CONFIRM DELETE**.
+The confirmation dialog adapts to whether the event has bookings:
 
 ```tsx
 <Dialog
@@ -249,58 +195,28 @@ Before this change, the admin UI blocked deletion with an error dialog. I replac
 />
 ```
 
-Supporting changes:
+I also added an error message when deletion fails, disabled the button while the request is running, and widened the shared dialog component so it can show formatted text.
 
-- **Mutation with a parameter.** The React Query mutation takes a `force` flag and sends `force: 'true'` only when the event has bookings, so ordinary deletes are unaffected.
-- **Error feedback.** Added an `onError` handler so a failed deletion shows an error to the admin instead of failing silently.
-- **No double submits.** The confirm button is disabled while the request is pending.
-- **Reusable dialog component.** Widened the shared `Dialog` / `ComplexDialog` `question` prop from `string` to `React.ReactNode`, so any dialog in the app can now include formatted content.
+### Tests
 
-```ts
-const adminDeleteEvent = async (pid: string | number, eventId: number, force: boolean) => {
-  await Backend.request('DELETE', `/admin/${pid}/event/${eventId}`, force ? { force: 'true' } : {});
-};
-```
+- Extended the table-driven Go test for the delete endpoint to cover: delete without `force`, delete with `force`, and a database error. A mocked repository checks that the correct `force` value is passed through.
+- Built the server with `go build ./...` and tested forced deletion manually as a logged-in admin in my local environment, checking that the event, bookings and payment links were removed and that the log entries appeared.
 
-**Review iteration.** In review, the maintainer asked to keep the dialog styling the same for both cases and only make the booking warning bold. I made that change in a follow-up commit, which kept the UI consistent with the rest of the admin interface.
+### More code
 
-→ Full excerpt: [`code-samples/frontend/force_delete_event.tsx`](code-samples/frontend/force_delete_event.tsx)
+- [`code-samples/backend/force_delete_event.go`](code-samples/backend/force_delete_event.go)
+- [`code-samples/frontend/force_delete_event.tsx`](code-samples/frontend/force_delete_event.tsx)
 
-### Testing
-
-- Extended the table-driven Go test for `DeleteEvent` to cover **delete without force**, **delete with force** (with `?force=true` set on the mocked request) and **database error**. The mocked repository asserts the handler passes the correct `force` value.
-- Built the backend with `go build ./...` and ran it in my local development environment.
-- Manually tested forced deletion as an authenticated admin, and confirmed that the event, its bookings and its payment assignments were removed and that the deleted bookings appeared in the server log.
+</details>
 
 ---
 
-## Code review
+## Permission and confidentiality
 
-Besides writing features, I review teammates' pull requests. For example, on a backend fix that validates ticket-type updates (`backend#1051`), I approved the change and pointed out an edge case: if the booking lookup failed because of a database error, the endpoint would still return `404 Not Found` rather than a server error. This was a minor point, but distinguishing "not found" from "something went wrong" matters for debugging and monitoring.
+The code shown here is code I wrote (with the AI assistance described above) for THS International Reception. Before publishing, I checked with the THS International development team, who confirmed that contributors keep ownership of the code they write and may share it.
 
-## Engineering practices
-
-- **Issue-driven work:** each change starts from a GitHub issue and is linked to it from the pull request.
-- **Feature branches:** named after the issue (`feature/<issue>-<description>`), keeping work isolated and traceable.
-- **Clear pull requests:** a summary of what changed, plus how it was tested, including known limitations.
-- **Peer review:** at least one approving review is required before merging, and review feedback is addressed in follow-up commits.
-- **CI:** GitHub Actions runs the Go test suite and reports coverage on every backend PR. The frontend deploys a preview for every branch.
-
-## What I learned
-
-- **Designing safe destructive operations.** Defaulting to the safe path, requiring explicit opt-in, gating by role and wrapping everything in a transaction are small decisions that together prevent the worst outcomes.
-- **Working through layered Go code.** Changing a function signature meant updating the handler, repository interface, implementation, mock and tests consistently.
-- **Shipping full-stack features.** Owning both sides of an API change made it clear how backend contracts shape the frontend experience.
-- **UX for irreversible actions.** Telling the user exactly what will happen (how many bookings, that it is permanent) matters more than visual alarm. Code review helped me find the right balance.
-
-Possible next steps for this feature include moving from log-based recovery to a soft-delete or audit table, so that deleted bookings could be restored from within the admin interface.
+This repository contains **no** student data, credentials, API keys or internal configuration. The rest of the platform's source code remains private.
 
 ---
 
-## Confidentiality
-
-This repository contains documentation and **selected excerpts of code that I authored**, shared with permission from THS International. The full platform source code, credentials, internal configuration and any user data remain private and are not included. Pull request and issue numbers refer to THS International's private repositories.
-
----
-
-<sub>THS International Reception · KTH Royal Institute of Technology · Case study by Min Kumar Kshatri, 2026</sub>
+<sub>Case study by Min Kumar Kshatri · THS International Reception, KTH · 2026</sub>
