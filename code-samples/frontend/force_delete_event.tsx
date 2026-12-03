@@ -1,6 +1,7 @@
 // Code excerpts from THS-International/frontend PR #2374
 // "Add ability to force delete events"
-// Author: Min Kumar Kshatri (RohanRM05). Shared with permission.
+// Author: Min Kumar Kshatri (RohanRM05), written with help from AI assistants
+// (ChatGPT and Claude). Shared with the development team's approval.
 //
 // These are excerpts from several files in a private codebase and do not
 // compile on their own. File paths are noted above each section.
