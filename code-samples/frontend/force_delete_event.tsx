@@ -5,6 +5,9 @@
 //
 // These are excerpts from several files in a private codebase and do not
 // compile on their own. File paths are noted above each section.
+//
+// Each excerpt shows lines I wrote or changed in this PR. Some unchanged lines
+// that were already in the codebase are kept around them for context.
 
 // ---------------------------------------------------------------------------
 // src/queries/admin-events/useEventDelete.ts — API call + React Query mutation
