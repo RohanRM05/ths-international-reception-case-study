@@ -2,6 +2,8 @@
 
 **Min Kumar Kshatri** · IT Manager, THS International Reception at KTH Royal Institute of Technology
 
+*This case study was written by me, Min Kumar Kshatri, together with Claude (Anthropic).*
+
 ![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
@@ -53,7 +55,7 @@ Before this project I had never worked with a codebase or database of this size,
 
 AI did not replace my own work. I chose what to build and how, read and adjusted the code, tested it myself, and took responsibility for it when it went through review by the team. I am still building my understanding of Go and large databases, and using AI as a learning tool has helped me move faster while doing that.
 
-This write-up was also drafted with help from Claude.
+This case study itself was also written by me together with Claude.
 
 ## Working in a team
 
@@ -76,6 +78,8 @@ This write-up was also drafted with help from Claude.
 
 <details>
 <summary><b>Click to expand: design, code excerpts and tests</b></summary>
+
+> **About the code excerpts:** all code shown here comes from my two pull requests and shows lines I wrote or changed (with AI help, as described above). Some unchanged lines that were already in the codebase are kept around my changes so the excerpts make sense.
 
 ### Stack
 
@@ -219,4 +223,4 @@ This repository contains **no** student data, credentials, API keys or internal 
 
 ---
 
-<sub>Case study by Min Kumar Kshatri · THS International Reception, KTH · 2026</sub>
+<sub>Case study written by Min Kumar Kshatri together with Claude (Anthropic) · THS International Reception, KTH · 2026</sub>
